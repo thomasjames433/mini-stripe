@@ -3,17 +3,16 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/redis/go-redis/v9"
+	"github.com/thomasjames433/mini-stripe/internal/config"
 	"log/slog"
 	"net/http"
 	"os"
 	"time"
-	"github.com/thomasjames433/mini-stripe/internal/config"
-	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/redis/go-redis/v9"
-
 )
 
-func main(){
+func main() {
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
 
 	cfg := config.Load()
@@ -46,9 +45,9 @@ func main(){
 
 	// 3. Register HTTP routes (Go 1.22+ supports "METHOD /path")
 
-	mux:= http.NewServeMux()
+	mux := http.NewServeMux()
 
-	mux.HandleFunc("GET /healthz",healthHandler)
+	mux.HandleFunc("GET /healthz", healthHandler)
 
 	addr := ":" + cfg.Port
 	logger.Info("starting api server", "addr", addr)
@@ -57,9 +56,7 @@ func main(){
 		os.Exit(1)
 	}
 
-
 }
-
 
 func healthHandler(w http.ResponseWriter, r *http.Request) {
 	// Tell the client we are sending JSON

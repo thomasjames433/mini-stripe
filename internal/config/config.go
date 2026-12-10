@@ -1,18 +1,18 @@
 package config
 
 import (
-	"os"
 	"github.com/joho/godotenv"
+	"os"
 )
 
-type Config struct{
-	Port string
+type Config struct {
+	Port        string
 	DatabaseURL string
-	RedisAddr string
+	RedisAddr   string
 }
 
-func Load() Config{
-		_ = godotenv.Load()
+func Load() Config {
+	_ = godotenv.Load()
 	return Config{
 		Port:        getEnv("PORT", "8080"),
 		DatabaseURL: getEnv("DATABASE_URL", "postgres://ministripe:ministripe_dev_password@localhost:5432/ministripe?sslmode=disable"),
@@ -20,8 +20,8 @@ func Load() Config{
 	}
 }
 
-func getEnv(key, fallback string) string{
-	if val:= os.Getenv(key); val!=""{
+func getEnv(key, fallback string) string {
+	if val := os.Getenv(key); val != "" {
 		return val
 	}
 	return fallback
