@@ -16,10 +16,7 @@ import (
 
 func setupTestDB(t *testing.T) (*pgxpool.Pool, uuid.UUID){
 	t.Helper()
-	dbURL := os.Getenv("DATABASE_URL")
-	if dbURL == "" {
-		dbURL = "postgres://ministripe:ministripe_dev_password@localhost:5433/ministripe?sslmode=disable"
-	}
+	dbURL:=os.Getenv("DATABASE_URL")
 
 	ctx:=context.Background()
 	pool,err:=pgxpool.New(ctx,dbURL)
@@ -150,9 +147,9 @@ func TestExecute_50ConcurrentIdenticalRequests(t* testing.T){
 
 }
 
-func TestExecute_PayloadMismatchReturnsConflict(t *testing.T) {
+func TestExecute_PayloadMismatchReturnsConflict(t * tesTing.T){
 	ctx := context.Background()
-	pool, merchantID := setupTestDB(t)
+	pool, merchantID := setupPoolAndMerchant(t)
 	store := NewStore(pool)
 	key := "mismatch-" + uuid.NewString()
 	hash1, _ := HashStruct(map[string]int{"amount": 100})
@@ -176,8 +173,8 @@ func TestExecute_PayloadMismatchReturnsConflict(t *testing.T) {
 // same key across diff tenants are fine 
 func TestExecute_TenantIsolation(t *testing.T) {
 	ctx := context.Background()
-	pool, merchant1 := setupTestDB(t)
-	_, merchant2 := setupTestDB(t)
+	pool, merchant1 := setupPoolAndMerchant(t)
+	_, merchant2 := setupPoolAndMerchant(t)
 	store := NewStore(pool)
 	sharedKey := "order-1-" + uuid.NewString()
 	hash, _ := HashStruct(map[string]int{"amount": 500})

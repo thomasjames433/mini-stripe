@@ -13,10 +13,7 @@ import (
 func setupTestDB(t *testing.T) (*pgxpool.Pool, uuid.UUID) {
 	t.Helper()
 
-	dbURL := os.Getenv("DATABASE_URL")
-	if dbURL == "" {
-		dbURL = "postgres://ministripe:ministripe_dev_password@localhost:5433/ministripe?sslmode=disable"
-	}
+	dbURL:= os.Getenv("DATABASE_URL")
 
 	ctx := context.Background()
 	pool, err := pgxpool.New(ctx, dbURL)
