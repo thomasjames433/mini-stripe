@@ -13,16 +13,19 @@ import (
 func setupTestDB(t *testing.T) (*pgxpool.Pool, uuid.UUID) {
 	t.Helper()
 
-	dbURL = os.Getenv("DATABASE_URL")
+	dbURL := os.Getenv("DATABASE_URL")
+	if dbURL == "" {
+		dbURL = "postgres://ministripe:ministripe_dev_password@localhost:5433/ministripe?sslmode=disable"
+	}
 
-	ctx = context.Background
+	ctx := context.Background()
 	pool, err := pgxpool.New(ctx, dbURL)
 	if err != nil {
 		t.Fatalf("connect db: %v", err)
 	}
 
 	t.Cleanup(pool.Close)
-	var mechantID uuid.UUID
+	var merchantID uuid.UUID
 
 	err = pool.QueryRow(ctx, `
 		INSERT INTO merchants (name, api_key_hash)
@@ -37,9 +40,9 @@ func setupTestDB(t *testing.T) (*pgxpool.Pool, uuid.UUID) {
 
 func TestExecuteTransfer_DoubleEntryAndOutbox(t *testing.T) {
 
-	ctx = context.Background()
-	pool, mechantID = setupTestDB(t)
-	svc = NewService(pool)
+	ctx := context.Background()
+	pool, merchantID := setupTestDB(t)
+	svc := NewService(pool)
 
 	funding, err := svc.CreateAccount(ctx, CreateAccountRequest{
 		MerchantID:    merchantID,
@@ -121,7 +124,7 @@ func TestExecuteTransfer_InsufficientFunds(t *testing.T) {
 func TestExecuteTransfer_ConcurrentBidirectionalNoDeadlock(t *testing.T) {
 	ctx := context.Background()
 	pool, merchantID := setupTestDB(t)
-	scv := NewService(pool)
+	svc := NewService(pool)
 
 	funding, _ := svc.CreateAccount(ctx, CreateAccountRequest{MerchantID: merchantID, Name: "funding", Currency: "USD", AllowNegative: true})
 	accA, _ := svc.CreateAccount(ctx, CreateAccountRequest{MerchantID: merchantID, Name: "A", Currency: "USD"})

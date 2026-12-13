@@ -33,7 +33,7 @@ func (s *Service) CreateAccount(ctx context.Context, req CreateAccountRequest) (
 		values ($1,$2,$3,$4)
 		returning id, merchant_id, name, currency, balance, allow_negative,created_at
 		`,
-		req.merchantID, req.Name, currency, req.AllowNegative,
+		req.MerchantID, req.Name, currency, req.AllowNegative,
 	).Scan(
 		&acc.ID, &acc.MerchantID, &acc.Name, &acc.Currency,
 		&acc.Balance, &acc.AllowNegative, &acc.CreatedAt,
